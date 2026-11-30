@@ -4,9 +4,11 @@ Merge the reviewed release commit to `main` and put the matching `vMAJOR.MINOR.P
 
 ## Repository-owner setup before merging
 
-- Protect `main`: require reviewed pull requests, restrict direct pushes and force pushes, and require code-owner review of publishing workflow changes. Limit bypass and review release-related repository roles.
+- Set an active branch ruleset for `main`: require pull requests with at least one approving review and code-owner review, and block force pushes and deletion. Limit bypass and review release-related repository roles.
 - Restrict creation, modification and deletion of `v*` tags to authorized release managers; keep release tags immutable after creation.
 - Create the `editor-marketplace-production` environment. Allow only the `main` branch, no tags, require a designated independent reviewer and disable self-review and administrator bypass wherever available.
 - Provision narrowly scoped `VSCE_RELEASE_TOKEN` and `OVSX_RELEASE_TOKEN` **only** as environment secrets. Revoke the old publisher credentials and remove their repository/organisation secret grants before relying on the new boundary. Do not add replacements at repository or organisation scope. Confirm the existing publisher and namespace are active.
 
 A workflow file does not configure the repository or environment policies. Verify them before enabling publication. If a gate is unavailable, stop rather than dispatching from another ref or publishing locally.
+
+Real dispatches run a token-free policy check before the production job is scheduled; packaging dry runs do not depend on release settings. That check confirms the exact environment branch policy, a non-self approval rule, and active rules on main. It cannot attest credential scope, release-tag restrictions, or administrator bypass. The repository owner must verify those separately. Run the policy unit tests with `node --test test/release-gate.test.mjs`.
