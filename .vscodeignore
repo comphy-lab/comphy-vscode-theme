@@ -1,15 +1,9 @@
-.vscode/**
-.vscode-test/**
-.gitignore
-vsc-extension-quickstart.md
-**/tsconfig.json
-**/.eslintrc.json
-**/*.map
-**/*.ts
-.git
-.github
-node_modules
-.opencode
-.agents
-.npm-cache
-*.vsix
+# Allow-list: the published extension carries only what VS Code loads or the
+# Marketplace page shows. Everything else stays in the repository.
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!icon.png
+!themes/*.json
