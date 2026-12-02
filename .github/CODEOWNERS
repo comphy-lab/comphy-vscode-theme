@@ -1,0 +1,4 @@
+/.github/CODEOWNERS @VatsalSy
+/.github/workflows/ @VatsalSy
+/scripts/check-release-gate.mjs @VatsalSy
+/docs/release-security.md @VatsalSy

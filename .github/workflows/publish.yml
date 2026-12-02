@@ -68,6 +68,10 @@ jobs:
             exit 1
           fi
 
+      - name: Verify production release controls
+        if: ${{ !inputs.dry_run }}
+        run: node scripts/check-release-gate.mjs
+
       - name: Install vsce and ovsx
         run: npm install -g @vscode/vsce@4.1.1 ovsx@1.4.0
 
