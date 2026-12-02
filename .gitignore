@@ -54,6 +54,7 @@ coverage/
 *.tsbuildinfo
 *.tgz
 *.zip
+*.vsix
 
 # VS Code extension testing
 .vscode-test/

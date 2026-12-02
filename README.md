@@ -1,7 +1,6 @@
 # CoMPhy Color Theme Collection
 
 [![License](https://img.shields.io/github/license/comphy-lab/comphy-vscode-theme)](LICENSE)
-[![Download VSIX](https://img.shields.io/badge/download%20VSIX-raw-blue)](https://raw.githubusercontent.com/comphy-lab/comphy-vscode-theme/main/comphy-theme.vsix)
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/comphy-lab/comphy-vscode-theme/publish.yml?label=publish)](https://github.com/comphy-lab/comphy-vscode-theme/actions)<br>
 [![VS Marketplace Downloads](https://img.shields.io/visual-studio-marketplace/d/vatsalsy.comphy-theme?label=VS%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=VatsalSy.comphy-theme)
 [![VS Marketplace Rating](https://img.shields.io/visual-studio-marketplace/r/vatsalsy.comphy-theme?label=rating)](https://marketplace.visualstudio.com/items?itemName=VatsalSy.comphy-theme)<br>

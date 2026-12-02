@@ -55,19 +55,19 @@ npm run lint
 npm test
 ```
 
-### Package VSIX (Required)
+### Check the package contents (Required)
 
 ```bash
-VERSION=$(node -p "require('./package.json').version")
-npx @vscode/vsce package
-mv "comphy-gruvbox-$VERSION.vsix" comphy-gruvbox.vsix
+npx @vscode/vsce ls
 ```
+
+The listing must contain only `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, `icon.png` and `themes/*.json`; `.vscodeignore` is an allow-list. Do not commit a `.vsix`: the workflow builds the published package from the tagged commit.
 
 ### Execute Release
 
 ```bash
 VERSION=$(node -p "require('./package.json').version")
-git add package.json CHANGELOG.md themes/*.json comphy-gruvbox.vsix
+git add package.json CHANGELOG.md themes/*.json
 git commit -m "Release v$VERSION"
 git tag -a "v$VERSION" -m "Release v$VERSION"
 git push --follow-tags

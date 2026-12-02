@@ -5,6 +5,16 @@ All notable changes to the CoMPhy Color Theme Collection will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **The published extension now contains only the themes.** `.vscodeignore` is an allow-list, so the package carries `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, `icon.png` and the three `themes/*.json` files. Earlier packages also shipped the generator sources, tests, language demo files, documentation and repository instructions, none of which VS Code loads.
+
+### Removed
+
+- The packaged `comphy-theme.vsix` is no longer tracked in the repository, and the README's raw-download badge that pointed at it is gone. Install from the VS Marketplace or Open VSX, or build a package locally with `./scripts/build.sh --package`.
+
 ## [4.2.0] - 2026-08-31
 
 ### Changed
