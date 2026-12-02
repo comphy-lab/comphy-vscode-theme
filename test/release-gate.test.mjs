@@ -48,4 +48,8 @@ test('rejects a manifest that runs a script while packaging', () => {
   assertNoPackagingHook(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')));
   assertNoPackagingHook({});
   assert.throws(() => assertNoPackagingHook({ scripts: { 'vscode:prepublish': 'node scripts/build-themes.js' } }));
+  assert.throws(() => assertNoPackagingHook({ vsce: { signTool: './scripts/build.sh' } }));
+  assert.throws(() => assertNoPackagingHook({ vsce: {} }));
+  assert.throws(() => assertNoPackagingHook({ scripts: '%hooks%' }));
+  assert.throws(() => assertNoPackagingHook({ scripts: null }));
 });

@@ -32,10 +32,16 @@ export function assertReleaseGate(environment, deployments, rules) {
   }
 }
 
-// vsce runs this script while packaging, on the runner that then publishes.
+// vsce runs the vscode:prepublish script while packaging and takes options such
+// as signTool, an executable, from a "vsce" key, on the runner that then publishes.
+// It reads both after substituting package.nls.json for "%key%" strings, so a
+// scripts value that is not an object could still become one that holds the hook.
 export function assertNoPackagingHook(manifest) {
-  if (manifest?.scripts?.['vscode:prepublish'] !== undefined) {
-    throw new Error('Remove the vscode:prepublish script; packaging must not run repository code.');
+  const scripts = manifest?.scripts;
+  const plain = scripts !== null && typeof scripts === 'object' && !Array.isArray(scripts);
+  if ((scripts !== undefined && !plain) || scripts?.['vscode:prepublish'] !== undefined ||
+      manifest?.vsce !== undefined) {
+    throw new Error('Remove the vscode:prepublish script and the vsce options from package.json; packaging must not run repository code.');
   }
 }
 

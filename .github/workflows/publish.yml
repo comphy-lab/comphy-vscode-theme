@@ -77,7 +77,7 @@ jobs:
 
       - name: Validate package without publishing
         if: inputs.dry_run
-        run: vsce package --out "$RUNNER_TEMP/comphy-theme.vsix"
+        run: vsce package --no-dependencies --no-yarn --out "$RUNNER_TEMP/comphy-theme.vsix"
 
       - name: Get version from package.json
         id: get_version
@@ -153,7 +153,7 @@ jobs:
       - name: Package extension
         run: |
           echo "Packaging extension..."
-          vsce package --out "$RUNNER_TEMP/comphy-theme.vsix" || {
+          vsce package --no-dependencies --no-yarn --out "$RUNNER_TEMP/comphy-theme.vsix" || {
             echo "::error::Failed to package extension"
             exit 1
           }
