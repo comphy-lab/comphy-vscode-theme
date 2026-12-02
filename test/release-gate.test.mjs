@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { assertReleaseGate } from '../scripts/check-release-gate.mjs';
+import { assertNoPackagingHook, assertReleaseGate } from '../scripts/check-release-gate.mjs';
 
 const env = {
   name: 'editor-marketplace-production',
@@ -31,4 +32,20 @@ test('rejects missing or weakened active main rules', () => {
   const changed = structuredClone(rules);
   changed[0].parameters.require_code_owner_review = false;
   assert.throws(() => assertReleaseGate(env, refs, changed));
+});
+test('accepts review requirements split across layered rulesets', () => {
+  const rest = rules.slice(1);
+  const layered = [
+    { type: 'pull_request', parameters: { required_approving_review_count: 0, require_code_owner_review: true } },
+    { type: 'pull_request', parameters: { required_approving_review_count: 1, require_code_owner_review: false } },
+    ...rest,
+  ];
+  assertReleaseGate(env, refs, layered);
+  assert.throws(() => assertReleaseGate(env, refs, [layered[0], ...rest]));
+  assert.throws(() => assertReleaseGate(env, refs, [layered[1], ...rest]));
+});
+test('rejects a manifest that runs a script while packaging', () => {
+  assertNoPackagingHook(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')));
+  assertNoPackagingHook({});
+  assert.throws(() => assertNoPackagingHook({ scripts: { 'vscode:prepublish': 'node scripts/build-themes.js' } }));
 });

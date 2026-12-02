@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const environmentName = 'editor-marketplace-production';
@@ -19,10 +20,11 @@ export function assertReleaseGate(environment, deployments, rules) {
     throw new Error('Restrict the production environment to the main branch only.');
   }
 
-  if (!Array.isArray(rules) ||
-      !rules.some(rule => rule?.type === 'pull_request' &&
-        rule.parameters?.require_code_owner_review === true &&
-        Number.isInteger(rule.parameters?.required_approving_review_count) &&
+  // Layered rulesets each contribute an entry and GitHub enforces their union,
+  // so the two review requirements may sit on different pull_request rules.
+  const reviews = Array.isArray(rules) ? rules.filter(rule => rule?.type === 'pull_request') : [];
+  if (!reviews.some(rule => rule.parameters?.require_code_owner_review === true) ||
+      !reviews.some(rule => Number.isInteger(rule.parameters?.required_approving_review_count) &&
         rule.parameters.required_approving_review_count > 0) ||
       !rules.some(rule => rule?.type === 'non_fast_forward') ||
       !rules.some(rule => rule?.type === 'deletion')) {
@@ -30,7 +32,15 @@ export function assertReleaseGate(environment, deployments, rules) {
   }
 }
 
+// vsce runs this script while packaging, on the runner that then publishes.
+export function assertNoPackagingHook(manifest) {
+  if (manifest?.scripts?.['vscode:prepublish'] !== undefined) {
+    throw new Error('Remove the vscode:prepublish script; packaging must not run repository code.');
+  }
+}
+
 async function main() {
+  assertNoPackagingHook(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')));
   const repository = process.env.GITHUB_REPOSITORY;
   if (!/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(repository ?? '')) {
     throw new Error('GITHUB_REPOSITORY must identify the release repository.');
@@ -47,7 +57,7 @@ async function main() {
     return response.json();
   };
   assertReleaseGate(...await Promise.all([
-    get(gate), get(gate + '/deployment-branch-policies'), get('/rules/branches/main'),
+    get(gate), get(gate + '/deployment-branch-policies'), get('/rules/branches/main?per_page=100'),
   ]));
   console.log('Production environment and active main rules verified.');
 }
