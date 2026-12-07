@@ -68,12 +68,16 @@ jobs:
             exit 1
           fi
 
+      - name: Verify production release controls
+        if: ${{ !inputs.dry_run }}
+        run: node scripts/check-release-gate.mjs
+
       - name: Install vsce and ovsx
         run: npm install -g @vscode/vsce@4.1.1 ovsx@1.4.0
 
       - name: Validate package without publishing
         if: inputs.dry_run
-        run: vsce package --out "$RUNNER_TEMP/comphy-theme.vsix"
+        run: vsce package --no-dependencies --no-yarn --out "$RUNNER_TEMP/comphy-theme.vsix"
 
       - name: Get version from package.json
         id: get_version
@@ -149,7 +153,7 @@ jobs:
       - name: Package extension
         run: |
           echo "Packaging extension..."
-          vsce package --out "$RUNNER_TEMP/comphy-theme.vsix" || {
+          vsce package --no-dependencies --no-yarn --out "$RUNNER_TEMP/comphy-theme.vsix" || {
             echo "::error::Failed to package extension"
             exit 1
           }
